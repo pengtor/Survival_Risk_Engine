@@ -21,4 +21,12 @@ mut_list = [col for col in df.columns if col.endswith("_mut")]
 print(len(mut_list))
 
 df = df.drop(columns=mut_list)
-print(df.shape )
+print(df.shape)
+
+drop_list = [
+    "overall_survival", "overall_survival_months", "death_from_cancer", "patient_id",
+    "er_status_measured_by_ihc", "her2_status_measured_by_snp6", "oncotree_code","cancer_type",]
+
+df = df.drop(columns=drop_list)
+print(df.shape)
+

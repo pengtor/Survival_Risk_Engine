@@ -30,3 +30,18 @@ drop_list = [
 df = df.drop(columns=drop_list)
 print(df.shape)
 
+
+missing = df.isna().sum()
+print(missing[missing > 0].sort_values(ascending=False))
+print(df.isna().sum().sum())
+
+col_drop_2 = ['tumor_stage', '3-gene_classifier_subtype', 'primary_tumor_laterality']
+df = df.drop(columns=col_drop_2)
+print(df.shape)
+
+text_cols = ['cellularity', 'type_of_breast_surgery', 'cancer_type_detailed', 'tumor_other_histologic_subtype']
+df[text_cols] = df[text_cols].fillna('Unknown')
+
+col_to_fill = ['neoplasm_histologic_grade', 'mutation_count', 'tumor_size']
+df[col_to_fill] = df[col_to_fill].fillna(df[col_to_fill].median())
+print(df.isna().sum().sum())

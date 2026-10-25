@@ -45,3 +45,25 @@ df[text_cols] = df[text_cols].fillna('Unknown')
 col_to_fill = ['neoplasm_histologic_grade', 'mutation_count', 'tumor_size']
 df[col_to_fill] = df[col_to_fill].fillna(df[col_to_fill].median())
 print(df.isna().sum().sum())
+
+start = df.columns.get_loc("brca1")
+end = df.columns.get_loc("time")
+gene_cols = list(df.columns[start:end])
+print(len(gene_cols))
+
+df = df.rename(columns={col: "gene_" + col for col in gene_cols})
+print(sum(col.startswith("gene_") for col in df.columns))
+
+text_cols = df.select_dtypes(include="object").columns
+print(list(text_cols))
+
+df = pd.get_dummies(df, columns=text_cols, drop_first=True, dtype=int)
+
+print(list(df.select_dtypes(include="object").columns))
+print(df.shape)
+
+df.to_csv("data/metabric/cleaned.csv", index=False)
+
+check = pd.read_csv("data/metabric/cleaned.csv")
+print(check.shape)
+print(check[["time", "event"]].head())

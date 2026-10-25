@@ -2,3 +2,17 @@ import pandas as pd
 
 df = pd.read_csv("data/metabric/METABRIC_RNA_Mutation.csv", low_memory=False)
 print(df.shape)
+
+gene_start = df.columns.get_loc("brca1")
+print("brca1 is at column", gene_start)
+
+print(list(df.columns[:gene_start]))
+
+print(list(df.columns[-10:]))
+
+print(pd.crosstab(df["overall_survival"], df["death_from_cancer"]))
+
+df["time"] = df["overall_survival_months"]
+df["event"] = 1 - df["overall_survival"]
+
+print(df["event"].value_counts())

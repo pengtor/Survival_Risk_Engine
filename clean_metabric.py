@@ -16,3 +16,9 @@ df["time"] = df["overall_survival_months"]
 df["event"] = 1 - df["overall_survival"]
 
 print(df["event"].value_counts())
+
+mut_list = [col for col in df.columns if col.endswith("_mut")]
+print(len(mut_list))
+
+df = df.drop(columns=mut_list)
+print(df.shape )

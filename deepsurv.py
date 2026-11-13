@@ -15,3 +15,12 @@ print(len(feature_cols))
 df_fit, df_val = train_test_split(df_train, test_size=0.2, random_state=42, stratify=df_train["event"])
 print(df_fit)
 print(df_val)
+
+scaler = StandardScaler()
+
+df_fit[feature_cols] = scaler.fit_transform(df_fit[feature_cols])
+df_val[feature_cols] = scaler.transform(df_val[feature_cols])
+df_test[feature_cols] = scaler.transform(df_test[feature_cols])
+
+df_fit["age_at_diagnosis"].mean()
+

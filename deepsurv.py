@@ -2,6 +2,9 @@ import pandas as pd
 import numpy as np
 import torch.nn as nn 
 import torch
+import copy
+from results import save_result
+from lifelines.utils import concordance_index
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
@@ -67,6 +70,55 @@ def cox_loss(risk, time, event):
     log_cum_risk = torch.logcumsumexp(risk, dim=0) 
     return -torch.sum((risk - log_cum_risk) * event) / event.sum()
 
-print(cox_loss(DeepSurv(537)(X_fit), time_fit, event_fit))
+#print(cox_loss(DeepSurv(537)(X_fit), time_fit, event_fit))
+
+model = DeepSurv(X_fit.shape[1])
+optimizer = torch.optim.Adam(model.parameters(), lr= 1e-3, weight_decay=1e-4)
+
+best_val = 0
+best_state = None
+patience = 30
+epcohs_without_improvement = 0
+
+for epoch in range(500):
+    #train 
+    model.train()
+    optimizer.zero_grad()
+    risk = model(X_fit)
+    loss = cox_loss(risk, time_fit, event_fit)
+    loss.backward()
+    optimizer.step()
+    #validation
+    model.eval()
+    with torch.no_grad():
+        val_risk = model(X_val)
+    val_c = concordance_index(time_val.numpy(), -val_risk.numpy(), event_val.numpy())
+    
+    if val_c > best_val:
+        best_val = val_c
+        best_state = copy.deepcopy(model.state_dict())
+        epochs_without_improvement = 0
+    else:
+        epochs_without_improvement += 1
+
+    if epoch % 10 == 0:
+        print(f"epoch {epoch}: loss {loss.item():.4f}, validation C-index {val_c:.3f}")
+
+    if epochs_without_improvement >= patience:
+        print(f"stopped at epoch {epoch}")
+        break
+
+print("best validation C-index:", best_val)
+
+model.load_state_dict(best_state)
+model.eval()
+with torch.no_grad():
+    test_risk = model(X_test)
+
+test_c = concordance_index(time_test.numpy(), -test_risk.numpy(), event_test.numpy())
+print("DeepSurv test C-index:", test_c)
+
+save_result("DeepSurv (clinical + genes)", test_c)
 
 
+        

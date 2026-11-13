@@ -11,11 +11,11 @@ df_train = pd.read_csv("data/metabric/train.csv")
 df_test = pd.read_csv("data/metabric/test.csv")
 
 feature_cols = [col for col in df_train.columns if col not in ["time", "event", "cohort"]]
-print(len(feature_cols))
+#print(len(feature_cols))
 
 df_fit, df_val = train_test_split(df_train, test_size=0.2, random_state=42, stratify=df_train["event"])
-print(df_fit)
-print(df_val)
+#print(df_fit)
+#print(df_val)
 
 scaler = StandardScaler()
 
@@ -23,7 +23,7 @@ df_fit[feature_cols] = scaler.fit_transform(df_fit[feature_cols])
 df_val[feature_cols] = scaler.transform(df_val[feature_cols])
 df_test[feature_cols] = scaler.transform(df_test[feature_cols])
 
-print(df_fit["age_at_diagnosis"].mean())
+#print(df_fit["age_at_diagnosis"].mean())
 
 X_fit = torch.tensor(df_fit[feature_cols].values, dtype=torch.float32)
 time_fit = torch.tensor(df_fit["time"].values, dtype=torch.float32)
@@ -37,9 +37,9 @@ X_test = torch.tensor(df_test[feature_cols].values, dtype=torch.float32)
 time_test = torch.tensor(df_test["time"].values, dtype=torch.float32)
 event_test = torch.tensor(df_test["event"].values, dtype=torch.float32)
 
-print(X_fit.shape)
-print(X_val.shape)
-print(X_test.shape)
+#print(X_fit.shape)
+#print(X_val.shape)
+#print(X_test.shape)
 
 class DeepSurv(nn.Module):
     def __init__(self, n_features):
@@ -57,4 +57,16 @@ class DeepSurv(nn.Module):
     def forward(self, x):
         return self.net(x).squeeze(-1)
 
-print(DeepSurv(537)(X_fit).shape)
+# print(DeepSurv(537)(X_fit).shape)
+
+def cox_loss(risk, time, event):    
+    order = torch.argsort(time, descending=True)
+    risk = risk[order]
+    event = event[order]
+
+    log_cum_risk = torch.logcumsumexp(risk, dim=0) 
+    return -torch.sum((risk - log_cum_risk) * event) / event.sum()
+
+print(cox_loss(DeepSurv(537)(X_fit), time_fit, event_fit))
+
+

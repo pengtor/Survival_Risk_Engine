@@ -2,3 +2,4 @@ model,c_index
 Cox (clinical),0.6587
 Cox (clinical + genes),0.6555
 Random survival forest (clinical + genes),0.6796
+DeepSurv (clinical + genes),0.6342

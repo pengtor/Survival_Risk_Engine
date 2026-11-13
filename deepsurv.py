@@ -22,5 +22,22 @@ df_fit[feature_cols] = scaler.fit_transform(df_fit[feature_cols])
 df_val[feature_cols] = scaler.transform(df_val[feature_cols])
 df_test[feature_cols] = scaler.transform(df_test[feature_cols])
 
-df_fit["age_at_diagnosis"].mean()
+print(df_fit["age_at_diagnosis"].mean())
+
+X_fit = torch.tensor(df_fit[feature_cols].values, dtype=torch.float32)
+time_fit = torch.tensor(df_fit["time"].values, dtype=torch.float32)
+event_fit = torch.tensor(df_fit["event"].values, dtype=torch.float32)
+
+X_val = torch.tensor(df_val[feature_cols].values, dtype=torch.float32)
+time_val = torch.tensor(df_val["time"].values, dtype=torch.float32)
+event_val = torch.tensor(df_val["event"].values, dtype=torch.float32)
+
+X_test = torch.tensor(df_test[feature_cols].values, dtype=torch.float32)
+time_test = torch.tensor(df_test["time"].values, dtype=torch.float32)
+event_test = torch.tensor(df_test["event"].values, dtype=torch.float32)
+
+print(X_fit.shape)
+print(X_val.shape)
+print(X_test.shape)
+
 

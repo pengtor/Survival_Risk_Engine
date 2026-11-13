@@ -1,0 +1,14 @@
+import pandas as pd
+import numpy as np
+import torch
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+torch.manual_seed(42)
+
+df_train = pd.read_csv("data/metabric/train.csv") 
+df_test = pd.read_csv("data/metabric/test.csv")
+
+feature_cols = [col for col in df_train.columns if col not in ["time", "event", "cohort"]]
+print(len(feature_cols))
+

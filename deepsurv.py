@@ -1,5 +1,6 @@
 import pandas as pd
 import numpy as np
+import torch.nn as nn 
 import torch
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
@@ -40,4 +41,20 @@ print(X_fit.shape)
 print(X_val.shape)
 print(X_test.shape)
 
+class DeepSurv(nn.Module):
+    def __init__(self, n_features):
+        super().__init__()
+        self.net = nn.Sequential(
+                nn.Linear(n_features, 64),
+                nn.ReLU(),
+                nn.Dropout(0.3),
+                nn.Linear(64, 32),
+                nn.ReLU(),
+                nn.Dropout(0.3),
+                nn.Linear(32, 1),
+                )
 
+    def forward(self, x):
+        return self.net(x).squeeze(-1)
+
+print(DeepSurv(537)(X_fit).shape)

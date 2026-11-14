@@ -31,3 +31,30 @@ for values in char_lines:
 
 clin = pd.DataFrame(records, index=sample_ids)
 print(clin.columns.tolist())
+
+clin["time"] = pd.to_numeric(clin["time_to_event_28days"], errors="coerce")
+clin["event"] = pd.to_numeric(clin["mortality_event_28days"], errors="coerce")
+clin = clin.dropna(subset=["time", "event"])
+clin["event"] = clin["event"].astype(int)
+
+clin["age"] = pd.to_numeric(clin["age"], errors="coerce")
+clin["age"] = clin["age"].fillna(clin["age"].median())
+clin["gender_male"] = (clin["gender"] == "male").astype(int)
+
+clin = clin[["time", "event", "age", "gender_male"]]
+print(clin.shape)
+print(clin["event"].value_counts())
+
+expr = expr.T
+expr = expr.loc[clin.index]
+
+top_probes = expr.var().sort_values(ascending=False).index[:1000]
+expr = expr[top_probes]
+expr.columns = ["probe_" + str(p) for p in expr.columns]
+print(expr.shape)
+
+df = clin.join(expr)
+print(df.shape)
+print(df.isna().sum().sum())
+
+df.to_csv("data/sepsis/cleaned.csv", index=False)

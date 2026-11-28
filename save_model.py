@@ -24,4 +24,33 @@ scaler = StandardScaler()
 scaler.fit_transform(df_fit[all_cols])
 scaler.transform(df_val[all_cols])
 
+def to_tensors(d):
+    X = torch.tensor(df[all_cols].values, dtype=torch.float32)
+    time = torch.tensor(df["time"].values, dtype=torch.float32)
+    event = torch.tensor(df["event"].values, dtype=torch.float32)
+    return X, time, event
 
+X_fit, time_fit, event_fit = to_tensors(df_fit)
+X_val, time_val, event_val = to_tensors(df_val)
+
+model = train_deepsurv(X_fit, time_fit, event_fit, X_val, time_val, event_val)
+
+X_all = torch.tensor(scaler.transform(df_train[all_cols]), dtype=torch.float32)
+with torch.no_grad():
+    risks = model(X_all)
+train_risks = np.sort(risks.numpy())
+
+os.makedirs("saved_model", exist_ok=True)
+torch.save(model.state_dict(), "saved_model/deepsurv.pt")
+joblib.dump(scaler, "saved_model/scaler.joblib")
+np.save("saved_model/train_risks.npy", train_risks)
+
+config = {
+    "clinical_cols": clinical_cols,
+    "gene_cols": gene_cols,
+    "n_features": len(all_cols),
+}
+with open("saved_model/config.json", "w") as f:
+    json.dump(config, f)
+
+print("saved model with", len(all_cols), "features")

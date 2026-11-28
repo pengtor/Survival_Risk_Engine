@@ -3,12 +3,11 @@ import joblib
 import numpy as np
 import pandas as pd
 import torch
-from fastapi import FastAPI
-from fastapi import HTTPException
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from models import DeepSurv
 
-with open json.load(open("saved_model/config.json")) as f:
+with open("saved_model/config.json") as f:
     config = json.load(f)
 
 clinical_cols = config["clinical_cols"]
@@ -24,15 +23,19 @@ model.eval()
 
 app = FastAPI(title="Survival Risk Engine")
 
+
 class Patient(BaseModel):
     age_at_diagnosis: float
     er_positive: int
     pr_positive: int
     her2_positive: int
     genes: dict[str, float]
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "n_genes": len(gene_cols)}
+
 
 @app.post("/predict")
 def predict(patient: Patient):
@@ -40,14 +43,19 @@ def predict(patient: Patient):
     missing = [g for g in needed if g not in patient.genes]
 
     if missing:
-        raise HTTPException(status_code=422, detail=f"{len(missing)} gene missing, e.g. {missing[:5]}",)
+        raise HTTPException(
+            status_code=422,
+            detail=f"{len(missing)} genes missing, e.g. {missing[:5]}",
+        )
 
-    values = {"age_at_diagnosis": patient.age_at_diagnosis,
-              "er_status_Positive": patient.er_positive,
-              "pr_status_Positive": patient.pr_positive,
-              "her2_status_Positive": patient.her2_positive,}
+    values = {
+        "age_at_diagnosis": patient.age_at_diagnosis,
+        "er_status_Positive": patient.er_positive,
+        "pr_status_Positive": patient.pr_positive,
+        "her2_status_Positive": patient.her2_positive,
+    }
     for g in needed:
-        values["gene_" + g] = patient.genes
+        values["gene_" + g] = patient.genes[g]
 
     row = pd.DataFrame([values], columns=all_cols)
     X = torch.tensor(scaler.transform(row), dtype=torch.float32)

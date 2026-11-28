@@ -23,3 +23,43 @@ model.load_state_dict(torch.load("saved_model/deepsurv.pt"))
 model.eval()
 
 app = FastAPI(title="Survival Risk Engine")
+
+class Patient(BaseModel):
+    age_at_diagnosis: float
+    er_positive: int
+    pr_positive: int
+    her2_positive: int
+    genes: dict[str, float]
+@app.get("/health")
+def health():
+    return {"status": "ok", "n_genes": len(gene_cols)}
+
+@app.post("/predict")
+def predict(patient: Patient):
+    needed = [g.removeprefix("gene_") for g in gene_cols]
+    missing = [g for g in needed if g not in patient.genes]
+
+    if missing:
+        raise HTTPException(status_code=422, detail=f"{len(missing)} gene missing, e.g. {missing[:5]}",)
+
+    values = {"age_at_diagnosis": patient.age_at_diagnosis,
+              "er_status_Positive": patient.er_positive,
+              "pr_status_Positive": patient.pr_positive,
+              "her2_status_Positive": patient.her2_positive,}
+    for g in needed:
+        values["gene_" + g] = patient.genes
+
+    row = pd.DataFrame([values], columns=all_cols)
+    X = torch.tensor(scaler.transform(row), dtype=torch.float32)
+
+    with torch.no_grad():
+        risk = model(X).item()
+
+    percentile = float((train_risks < risk).mean() * 100)
+
+    return {
+        "risk_score": round(risk, 4),
+        "risk_percentile": round(percentile, 1),
+        "interpretation": f"Higher predicted risk than {percentile:.0f}% of training patients",
+        "disclaimer": "Research demo only. Not for medical use.",
+    }

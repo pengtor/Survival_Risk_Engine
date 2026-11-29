@@ -1,4 +1,5 @@
 # Survival Risk Engine
+
 ---
 
 A survival prediction API that estimates a breast cancer patient's risk from their clinical profile and tumour gene expression, using a PyTorch neural network (DeepSurv) trained on real patient data.
@@ -21,11 +22,11 @@ Send the API a patient's age, **ER/PR/HER2 status** and the activity levels of *
 
 Models were scored with the *concordance index* (C-index): 0.5 is a coin flip, 1.0 is perfect.
 
-| Dataset | Patients | Best model | C-index |
-|---|---|---|---|
-| METABRIC (breast cancer) | 1,904 | Random survival forest | 0.680 |
-| TCGA (breast cancer, different hospitals) | 1,094 | Cox (clinical + genes) | 0.708 |
-| GSE65682 (sepsis, 28-day) | 479 | Cox (clinical + genes) | 0.667 |
+| Dataset                                   | Patients | Best model             | C-index |
+| ----------------------------------------- | -------- | ---------------------- | ------- |
+| METABRIC (breast cancer)                  | 1,904    | Random survival forest | 0.680   |
+| TCGA (breast cancer, different hospitals) | 1,094    | Cox (clinical + genes) | 0.708   |
+| GSE65682 (sepsis, 28-day)                 | 479      | Cox (clinical + genes) | 0.667   |
 
 ### Key findings:
 
@@ -96,5 +97,3 @@ Response:
 ## Built with
 
 `Python`, `pandas`, `PyTorch`, `lifelines`, `scikit-survival`, `FastAPI`, `Nix`
-
----

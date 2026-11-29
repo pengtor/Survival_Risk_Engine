@@ -109,8 +109,8 @@
 ## 5. Limitations
 
 - Only **4 clinical features** were shared between METABRIC and TCGA.
-- TCGA has *short follow-up and few deaths*, so its scores are noisy.
+- TCGA has *short follow up and few deaths*, so its scores are noisy.
 - METABRIC's test set is **381 patients**, so differences of *~0.02* between models could be luck.
-- Missing grades were *median-filled*, which slightly blurs the grade 3 group.
+- Missing grades were *median filled*, which slightly blurs the grade 3 group.
 - Sepsis probes are *unmapped*, so the important genes cannot be named.
 - **Research demo only.**
